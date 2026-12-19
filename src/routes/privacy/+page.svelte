@@ -39,7 +39,7 @@
 
 		<h2 class="mb-4 font-mono">Contact</h2>
 		<p>
-			For questions about this privacy policy, please reach out via this <a
+			For questions about this Privacy Policy, please reach out via this <a
 				href="https://paulplay.studio/contact"
 				target="_blank"
 				class="underline">contact form</a
