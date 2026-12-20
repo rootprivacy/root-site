@@ -66,6 +66,10 @@
 					class="max-w-60"
 					bind:value={relayDomainInput}
 					placeholder={OFFICIAL_RELAY_DOMAIN}
+					enterkeyhint="done"
+					onkeydown={(e) => {
+						if (e.key === "Enter") e.currentTarget.blur();
+					}}
 				/>
 				<Button
 					disabled={relayDomainInput === relayDomain}

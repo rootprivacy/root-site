@@ -354,8 +354,9 @@
 								id="product-name"
 								bind:value={renameValue[product.id]}
 								placeholder="New name"
+								enterkeyhint="done"
 								onkeydown={(e) => {
-									if (e.key === "Enter") handleRename(product);
+									if (e.key === "Enter") e.currentTarget.blur();
 								}}
 							/>
 						</div>

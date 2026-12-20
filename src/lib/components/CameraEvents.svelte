@@ -153,6 +153,21 @@
 			}, 3000);
 	}
 
+	// Continue audio at the position of the video
+	function syncAudio() {
+		if (!recordingAudioElement) return;
+		recordingAudioElement.currentTime = recordingVideoElement.currentTime;
+		const audioEnded = recordingVideoElement.currentTime >= recordingAudioElement.duration;
+		if (!recordingVideoElement.paused && !audioEnded) recordingAudioElement.play().catch(console.error);
+	}
+
+	// The audio element starts with slight delay, adjust the video's speed until both match
+	function correctDrift() {
+		const isAudioPlaying = recordingAudioElement && !recordingAudioElement.paused;
+		const drift = isAudioPlaying ? recordingAudioElement.currentTime - recordingVideoElement.currentTime : 0;
+		recordingVideoElement.playbackRate = Math.max(1 + 2 * drift, 0.5); // Slows down while the audio is behind
+	}
+
 	function togglePlayPause() {
 		if (!recordingVideoElement) return;
 		if (videoEnded) {
@@ -527,25 +542,18 @@
 					playsinline
 					muted
 					class="h-full w-full object-cover"
-					onplay={() => {
-						videoPaused = false;
-						if (recordingAudioElement) {
-							recordingAudioElement.currentTime = recordingVideoElement.currentTime;
-							recordingAudioElement.play().catch(console.error);
-						}
-					}}
+					onplay={() => (videoPaused = false)}
 					onpause={() => {
 						videoPaused = true;
 						if (recordingAudioElement) recordingAudioElement.pause();
 					}}
-					onseeked={() => {
-						if (recordingAudioElement) {
-							recordingAudioElement.currentTime = recordingVideoElement.currentTime;
-							if (!recordingVideoElement.paused) recordingAudioElement.play().catch(console.error);
-						}
-					}}
+					onwaiting={() => recordingAudioElement?.pause()}
+					onseeking={() => recordingAudioElement?.pause()}
+					onplaying={syncAudio}
+					onseeked={syncAudio}
 					ontimeupdate={() => {
 						videoCurrentTime = recordingVideoElement?.currentTime || 0;
+						correctDrift();
 					}}
 					onloadedmetadata={() => {
 						videoDuration = recordingVideoElement?.duration || 0;
@@ -594,9 +602,9 @@
 						></div>
 					</div>
 				</div>
-				<span class="shrink-0 text-sm tabular-nums select-none"
-					>{formatTime(videoCurrentTime)} / {formatTime(videoDuration)}</span
-				>
+				<span class="shrink-0 text-sm tabular-nums select-none">
+					{formatTime(videoCurrentTime)} / {formatTime(videoDuration)}
+				</span>
 				<button
 					onclick={onShareRecording}
 					disabled={!recordingFullyLoaded}

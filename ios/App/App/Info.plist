@@ -43,13 +43,15 @@
     <key>UIViewControllerBasedStatusBarAppearance</key>
     <true/>
     <key>NSBluetoothAlwaysUsageDescription</key>
-    <string>This app uses Bluetooth to connect to ROOT products.</string>
+    <string>ROOT Connect uses Bluetooth to connect to ROOT products.</string>
     <key>NSBluetoothPeripheralUsageDescription</key>
-    <string>This app uses Bluetooth to connect to ROOT products.</string>
+    <string>ROOT Connect uses Bluetooth to connect to ROOT products.</string>
     <key>NSLocationWhenInUseUsageDescription</key>
-    <string>This app uses your location to enable at-home detection. It is never uploaded.</string>
+    <string>ROOT Connect uses your location to enable at-home detection. It is only used locally.</string>
     <key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-    <string>This app uses your location to enable at-home detection. It is never uploaded.</string>
+    <string>ROOT Connect uses your location to enable at-home detection. It is only used locally.</string>
+    <key>NSPhotoLibraryAddUsageDescription</key>
+    <string>ROOT Connect saves recordings to your photo library when you choose to.</string>
     <key>UIApplicationSceneManifest</key>
     <dict>
       <key>UIApplicationSupportsMultipleScenes</key>

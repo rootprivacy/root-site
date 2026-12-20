@@ -4,7 +4,7 @@
 	import Button from "$lib/components/ui/button/button.svelte";
 	import * as Tabs from "$lib/components/ui/tabs";
 	import * as Drawer from "$lib/components/ui/drawer";
-	import { removeProduct } from "$lib/utils/pairedProductsStorage";
+	import { bytesToB64, removeProduct } from "$lib/utils/pairedProductsStorage";
 	import { getLocalTimeZone } from "@internationalized/date";
 	import { toast } from "svelte-sonner";
 	import CameraControls from "$lib/components/CameraControls.svelte";
@@ -21,8 +21,10 @@
 	import { getFCMToken } from "$lib/utils/pushNotifications.js";
 	import { AtHomeDetection } from "$lib/utils/atHomeDetection.js";
 	import { Capacitor } from "@capacitor/core";
+	import { Directory, Filesystem } from "@capacitor/filesystem";
+	import { Share } from "@capacitor/share";
 	import { snapshotVideo } from "$lib/utils/snapshotVideo";
-	import { muxVideoAndAudio } from "$lib/utils/muxRecording";
+	import { muxRecording } from "$lib/utils/muxRecording";
 
 	let {
 		productId,
@@ -408,30 +410,38 @@
 	}
 
 	async function shareRecording() {
-		if (!navigator.share) return toast.error("Sharing is not supported in this environment.");
+		if (!Capacitor.isNativePlatform() && !navigator.share)
+			return toast.error("Sharing is not supported in this environment.");
 		const videoChunks = recordingChunks?.video?.filter(Boolean);
 		if (!videoChunks?.length) return;
 		try {
 			const videoBytes = combineChunks(videoChunks);
 
 			// recordingAudioUrl is only set once every audio chunk has arrived, so it's our completion signal
-			const audioChunks = recordingAudioUrl ? recordingChunks.audio : null;
+			const audioBytes = recordingAudioUrl ? combineChunks(recordingChunks.audio) : null;
 			let fileBytes = videoBytes;
-			if (audioChunks?.length) {
-				try {
-					fileBytes = muxVideoAndAudio(videoBytes, combineChunks(audioChunks));
-				} catch (error) {
-					console.error("Failed to mux audio with video, sharing video only:", error);
-					fileBytes = videoBytes;
-				}
+			try {
+				fileBytes = await muxRecording(videoBytes, audioBytes);
+			} catch (error) {
+				console.error("Failed to mux recording, sharing original video only:", error);
 			}
 
 			const eventTimestamp = events.find((e) => e.id === currentRecordingEventId)?.timestamp;
 			const timestamp = eventTimestamp
 				? new Date(eventTimestamp).toISOString().replace(/[:.]/g, "-")
 				: "default-no-date";
-			const file = new File([fileBytes], `recording-${timestamp}.mp4`, { type: "video/mp4" });
-			await navigator.share({ files: [file] });
+			const name = `recording-${timestamp}.mp4`;
+
+			// The Android WebView doesn't support navigator.share, so the apps use the native share sheet (which needs a file on disk)
+			if (Capacitor.isNativePlatform()) {
+				const directory = Directory.Cache;
+				await Filesystem.rmdir({ path: "shared", directory, recursive: true }).catch(() => {}); // Only keep the latest one
+				const data = bytesToB64(fileBytes);
+				const { uri } = await Filesystem.writeFile({ path: `shared/${name}`, directory, data, recursive: true });
+				return await Share.share({ files: [uri] });
+			}
+
+			await navigator.share({ files: [new File([fileBytes], name, { type: "video/mp4" })] });
 		} catch (error) {
 			if (error.name !== "AbortError") console.error("Share failed:", error);
 		}
@@ -495,6 +505,8 @@
 		} catch (error) {
 			if (error.code === "PERMISSION") {
 				toast.error("Please always allow precise location access for ROOT Connect in your device's settings.");
+			} else if (error.code === "ACCURACY") {
+				toast.error("Please turn on location accuracy in your device's settings.");
 			} else toast.error("Failed to enable at-home detection: " + error.message);
 			console.error("Failed to enable at-home detection:", error);
 		} finally {

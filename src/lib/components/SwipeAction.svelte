@@ -5,6 +5,7 @@
 
 <script>
 	import { onDestroy } from "svelte";
+	import { on } from "svelte/events";
 
 	let { actions, children, threshold = 40, class: className = "" } = $props();
 
@@ -64,6 +65,11 @@
 		startX = null;
 	}
 
+	// Prevent Chromium from starting a fling that swallows the next tap (known quirk)
+	function preventFling(node) {
+		return on(node, "touchmove", (e) => didMove && e.cancelable && e.preventDefault(), { passive: false });
+	}
+
 	function captureClicks(node) {
 		function handler(e) {
 			if (didMove) {
@@ -99,6 +105,7 @@
 		onpointermove={onPointerMove}
 		onpointerup={onPointerEnd}
 		onpointercancel={onPointerEnd}
+		{@attach preventFling}
 		{@attach captureClicks}
 	>
 		{@render children()}

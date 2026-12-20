@@ -366,6 +366,10 @@
 							id="device-name"
 							bind:value={deviceNameInput}
 							disabled={currentlyPairing || successfulPair}
+							enterkeyhint="done"
+							onkeydown={(e) => {
+								if (e.key === "Enter") e.currentTarget.blur();
+							}}
 						/>
 					</div>
 					<Button
@@ -512,6 +516,10 @@
 							class="max-w-xs"
 							id="relay-domain"
 							bind:value={relayDomainInput}
+							enterkeyhint="done"
+							onkeydown={(e) => {
+								if (e.key === "Enter") e.currentTarget.blur();
+							}}
 						/>
 					</div>
 					<div class="flex flex-wrap items-center gap-4">
@@ -628,6 +636,10 @@
 						bind:value={wifiPasswordInput}
 						placeholder="wifi-password-123"
 						autocomplete="off"
+						enterkeyhint="done"
+						onkeydown={(e) => {
+							if (e.key === "Enter") e.currentTarget.blur();
+						}}
 					/>
 					<Button
 						variant="ghost"

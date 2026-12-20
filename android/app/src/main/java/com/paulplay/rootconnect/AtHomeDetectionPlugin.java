@@ -2,6 +2,7 @@ package com.paulplay.rootconnect;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
+import android.app.Activity;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
@@ -9,6 +10,9 @@ import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.os.Build;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.IntentSenderRequest;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.core.app.PendingIntentCompat;
 import androidx.core.content.ContextCompat;
 
@@ -19,9 +23,12 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import com.getcapacitor.annotation.Permission;
 import com.getcapacitor.annotation.PermissionCallback;
+import com.google.android.gms.common.api.ResolvableApiException;
 import com.google.android.gms.location.Geofence;
 import com.google.android.gms.location.GeofencingRequest;
+import com.google.android.gms.location.LocationRequest;
 import com.google.android.gms.location.LocationServices;
+import com.google.android.gms.location.LocationSettingsRequest;
 import com.google.android.gms.location.Priority;
 import com.google.android.gms.tasks.Task;
 import com.google.android.gms.tasks.Tasks;
@@ -46,9 +53,20 @@ public class AtHomeDetectionPlugin extends Plugin {
     // Notifies the web app on state changes
     private final SharedPreferences.OnSharedPreferenceChangeListener changeListener = (prefs, key) -> notifyListeners("change", new JSObject());
 
+    // Asks to turn on Google Location Accuracy, without it there is no location indoors and geofencing doesn't work
+    private ActivityResultLauncher<IntentSenderRequest> accuracyPrompt;
+    private PluginCall accuracyCall;
+
     @Override
     public void load() {
         prefs(getContext(), HOMES_PREFS).registerOnSharedPreferenceChangeListener(changeListener);
+        accuracyPrompt = getBridge().registerForActivityResult(new ActivityResultContracts.StartIntentSenderForResult(), result -> {
+            PluginCall call = accuracyCall;
+            accuracyCall = null;
+            if (call == null) return; // The app was recreated while the prompt was open, so the call is gone
+            if (result.getResultCode() == Activity.RESULT_OK) saveHome(call);
+            else call.reject("Location accuracy is off", "ACCURACY");
+        });
     }
 
     @Override
@@ -72,16 +90,31 @@ public class AtHomeDetectionPlugin extends Plugin {
         requestPermissionForAlias("backgroundLocation", call, "backgroundLocationCallback");
     }
 
-    // The current location becomes the product's home
-    @SuppressLint("MissingPermission")
     @PermissionCallback
     private void backgroundLocationCallback(PluginCall call) {
-        Context context = getContext();
-        String productId = call.getString("productId");
-        if (!hasPermissions(context)) {
+        if (!hasPermissions(getContext())) {
             call.reject("Location permission denied", "PERMISSION");
             return;
         }
+        LocationRequest locationRequest = new LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 10000).build();
+        LocationServices.getSettingsClient(getContext())
+            .checkLocationSettings(new LocationSettingsRequest.Builder().addLocationRequest(locationRequest).build())
+            .addOnSuccessListener(unused -> saveHome(call))
+            .addOnFailureListener(e -> {
+                if (!(e instanceof ResolvableApiException)) {
+                    saveHome(call);
+                    return;
+                }
+                accuracyCall = call;
+                accuracyPrompt.launch(new IntentSenderRequest.Builder(((ResolvableApiException) e).getResolution()).build());
+            });
+    }
+
+    // The current location becomes the product's home
+    @SuppressLint("MissingPermission")
+    private void saveHome(PluginCall call) {
+        Context context = getContext();
+        String productId = call.getString("productId");
         LocationServices.getFusedLocationProviderClient(context)
             .getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, null)
             .onSuccessTask(location -> {
