@@ -131,6 +131,7 @@
 	let controlsVisible = $state(true);
 	let controlsTimeout = null;
 	let scrubBarEl = $state(null);
+	let isScrubbing = false;
 
 	// Auto-hide controls during playback, keep visible when paused
 	$effect(() => {
@@ -182,14 +183,23 @@
 		if (!recordingVideoElement || !videoDuration || !scrubBarEl) return;
 		const rect = scrubBarEl.getBoundingClientRect();
 		const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
-		recordingVideoElement.currentTime = ratio * videoDuration;
+		videoCurrentTime = ratio * videoDuration;
+		recordingVideoElement.currentTime = videoCurrentTime;
 		videoEnded = false;
 		showControls();
 	}
 
 	function startScrubDrag(e) {
 		e.currentTarget.setPointerCapture(e.pointerId);
+		isScrubbing = true;
+		recordingVideoElement.pause();
 		scrubTo(e.clientX);
+	}
+
+	function endScrubDrag() {
+		isScrubbing = false;
+		if (recordingVideoElement.ended) videoPaused = true;
+		if (!videoPaused) recordingVideoElement.play().catch(() => {});
 	}
 
 	// Event filtering
@@ -543,8 +553,8 @@
 					muted
 					class="h-full w-full object-cover"
 					onplay={() => (videoPaused = false)}
-					onpause={() => {
-						videoPaused = true;
+					onpause={(e) => {
+						if (!isScrubbing) videoPaused = e.currentTarget.paused;
 						if (recordingAudioElement) recordingAudioElement.pause();
 					}}
 					onwaiting={() => recordingAudioElement?.pause()}
@@ -557,6 +567,7 @@
 					}}
 					onloadedmetadata={() => {
 						videoDuration = recordingVideoElement?.duration || 0;
+						isScrubbing = false;
 					}}
 					onended={() => {
 						videoEnded = true;
@@ -594,6 +605,7 @@
 					onpointermove={(e) => {
 						if (scrubBarEl?.hasPointerCapture(e.pointerId)) scrubTo(e.clientX);
 					}}
+					onlostpointercapture={endScrubDrag}
 				>
 					<div class="relative h-2 w-full bg-background/25 dark:bg-foreground/25">
 						<div
