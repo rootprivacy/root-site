@@ -344,7 +344,7 @@
 		<div class="mt-6 border p-8 text-center text-sm text-muted-foreground">No events available.</div>
 	{/if}
 {:else}
-	{#snippet eventItem(event)}
+	{#snippet eventItem(event, cluster = null)}
 		<div>
 			{#if event.deletionAt}
 				<div transition:slide={{ duration: 250 }}>
@@ -438,6 +438,16 @@
 									<div class="absolute top-2 left-2 h-1 w-1 bg-border"></div>
 								{/if}
 							</div>
+							{#if cluster}
+								{const expanded = $derived(expandedStacks.has(cluster.id))}
+								<Button
+									variant="outline"
+									class="absolute top-3 right-3 text-sm"
+									onclick={() => (expanded ? expandedStacks.delete(cluster.id) : expandedStacks.add(cluster.id))}
+								>
+									<RiArrowDownSLine class="size-4 {expanded ? 'rotate-180' : ''}" />{cluster.events.length} events
+								</Button>
+							{/if}
 						</SwipeAction>
 					</div>
 				</div>
@@ -468,7 +478,7 @@
 								transition:slide={{ duration: 150, axis: "x" }}
 							></div>
 						{/if}
-						<div class="border-b">{@render eventItem(cluster.events[0])}</div>
+						<div class="border-b">{@render eventItem(cluster.events[0], cluster)}</div>
 						{#if !expanded}
 							<div class="pb-2" in:slide={{ duration: 150 }}>
 								{#each { length: Math.min(cluster.events.length - 1, 3) } as _, i}
@@ -487,13 +497,6 @@
 								{/each}
 							</div>
 						{/if}
-						<Button
-							variant="outline"
-							class="absolute top-3 right-3 z-3 text-sm"
-							onclick={() => (expanded ? expandedStacks.delete(cluster.id) : expandedStacks.add(cluster.id))}
-						>
-							<RiArrowDownSLine class="size-4 {expanded ? 'rotate-180' : ''}" />{cluster.events.length} events
-						</Button>
 					</div>
 				{/if}
 			{/each}

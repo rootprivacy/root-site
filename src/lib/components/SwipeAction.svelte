@@ -29,7 +29,7 @@
 	}
 
 	function onPointerDown(e) {
-		if (e.pointerType === "mouse" && e.button !== 0) return;
+		if (!e.isPrimary || (e.pointerType === "mouse" && e.button !== 0)) return;
 		startX = e.clientX;
 		startY = e.clientY;
 		startOffset = offset;
@@ -38,7 +38,7 @@
 	}
 
 	function onPointerMove(e) {
-		if (!dragging || startX == null) return;
+		if (!e.isPrimary || !dragging || startX == null) return;
 		const dx = e.clientX - startX;
 		const dy = e.clientY - startY;
 		if (!didMove) {
@@ -56,9 +56,11 @@
 		offset = Math.max(-actionsWidth, Math.min(0, startOffset + dx));
 	}
 
-	function onPointerEnd() {
-		if (!dragging) return;
-		offset = offset < -threshold ? -actionsWidth : 0;
+	function onPointerEnd(e) {
+		if (!e.isPrimary || !dragging) return;
+		const wasOpen = startOffset < 0;
+		const shouldToggle = Math.abs(offset - startOffset) > threshold;
+		offset = wasOpen !== shouldToggle ? -actionsWidth : 0;
 		if (offset < 0) openInstances.add(self);
 		else openInstances.delete(self);
 		dragging = false;
