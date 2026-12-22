@@ -166,7 +166,7 @@
 	function correctDrift() {
 		const isAudioPlaying = recordingAudioElement && !recordingAudioElement.paused;
 		const drift = isAudioPlaying ? recordingAudioElement.currentTime - recordingVideoElement.currentTime : 0;
-		recordingVideoElement.playbackRate = Math.max(1 + 2 * drift, 0.5); // Slows down while the audio is behind
+		recordingVideoElement.playbackRate = Math.min(Math.max(1 + 2 * drift, 0.5), 2); // Slows down while the audio is behind
 	}
 
 	function togglePlayPause() {

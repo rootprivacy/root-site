@@ -1,9 +1,12 @@
-<script>
-	import * as Dialog from "$lib/components/ui/dialog";
+<script module>
 	import { Capacitor, registerPlugin } from "@capacitor/core";
-	import { onMount } from "svelte";
 
 	const Accessibility = Capacitor.getPlatform() === "ios" ? registerPlugin("Accessibility") : null;
+</script>
+
+<script>
+	import * as Dialog from "$lib/components/ui/dialog";
+	import { onMount } from "svelte";
 
 	let open = $state(false);
 
