@@ -19,6 +19,8 @@
 		<p>
 			We collect server logs and error reports that may include technical information such as IP addresses, browser
 			details, pages visited, and timestamps. This data helps us maintain service and ensure security.
+			<br /><br />
+			We do not collect your location. If you enable At-home detection, location data is solely processed on-device.
 		</p>
 		<br /><br />
 

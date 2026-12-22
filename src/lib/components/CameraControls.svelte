@@ -284,8 +284,8 @@
 				<AlertDialog.Title>Enable at-home detection?</AlertDialog.Title>
 				<AlertDialog.Description>
 					<p class="mb-4">
-						Location access is required to enable at-home detection. Your location data is only processed on-device and
-						never shared.
+						Location access is required for at-home detection, including when the app is closed. Your location data is only
+						processed on-device and never shared.
 					</p>
 					<ul class="ml-4 list-disc space-y-2">
 						<li>Your current location needs to be your home</li>
