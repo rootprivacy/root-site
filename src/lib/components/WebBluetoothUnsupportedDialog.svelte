@@ -22,7 +22,7 @@
 						Download the ROOT Connect app <a
 							class="inline-flex items-center gap-1 underline"
 							target="_blank"
-							href="https://apps.apple.com/us/ipad/search?term=ROOT%20Connect"
+							href="https://apps.apple.com/us/iphone/search?term=ROOT%20Connect"
 							>iOS <RiExternalLinkLine class="size-4" /></a
 						>
 						<a

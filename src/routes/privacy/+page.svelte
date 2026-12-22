@@ -37,15 +37,33 @@
 		</p>
 		<br /><br />
 
+		<h2 class="mb-4 font-mono">Third parties</h2>
+		<p>
+			If you enable notifications, they are delivered through <a
+				href="https://firebase.google.com/support/privacy"
+				target="_blank"
+				class="underline"
+			>
+				Google Firebase
+			</a>
+			and, on Apple devices,
+			<a href="https://www.apple.com/legal/privacy/" target="_blank" class="underline">Apple</a>. These services process
+			a push token, the notification text content, and the product's name. Images inside notifications are end-to-end
+			encrypted and only decrypted on your device.
+		</p>
+		<br /><br />
+
 		<h2 class="mb-4 font-mono">Contact</h2>
 		<p>
 			For questions about this Privacy Policy, please reach out via this <a
 				href="https://paulplay.studio/contact"
 				target="_blank"
-				class="underline">contact form</a
-			>.
+				class="underline"
+			>
+				contact form
+			</a>.
 			<br /><br />
-			Last updated: October 5, 2025
+			Last updated: December 22, 2026
 		</p>
 	</div>
 </section>
