@@ -20,7 +20,9 @@
 			We collect server logs and error reports that may include technical information such as IP addresses, browser
 			details, pages visited, and timestamps. This data helps us maintain service and ensure security.
 			<br /><br />
-			We do not collect your location. If you enable At-home detection, location data is solely processed on-device.
+			If you enable At-home detection, ROOT Connect accesses your precise location, including in the background when the app
+			is closed, in order to pause or silence notifications while you're home. Your home location is stored on your device
+			and deleted when you turn At-home detection off. It is never shared with us.
 		</p>
 		<br /><br />
 
