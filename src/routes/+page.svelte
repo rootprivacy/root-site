@@ -222,8 +222,10 @@
 				size="lg"
 				class="mt-2 bg-background text-foreground hover:bg-background/80 hover:text-foreground active:bg-background/80"
 				href="https://tally.so/r/NpXY1N"
-				target="_blank">Email waitlist</Button
+				target="_blank"
 			>
+				Email waitlist
+			</Button>
 		</div>
 	</div>
 </section>
@@ -232,9 +234,9 @@
 	<div class="min-w-2/3 space-y-4 p-6 max-lg:w-full max-lg:border-b max-lg:border-dashed lg:border-r lg:p-8">
 		<h3 class="text-3xl">Keeping you safe.</h3>
 		<p class="max-w-150">
-			Privacy protects everyone. It’s a basic human right, <span class="bg-accent"
-				>threatened the moment monitoring becomes possible</span
-			>.
+			Privacy protects everyone. It’s a basic human right, <span class="bg-accent">
+				threatened the moment monitoring becomes possible
+			</span>.
 		</p>
 		<p class="max-w-130">
 			Unlike most smart home cameras, <span class="bg-accent">ROOT products ensure only you can access</span> video, audio
@@ -331,14 +333,14 @@
 	<div class="min-w-2/3 space-y-4 p-6 max-lg:w-full max-lg:border-b max-lg:border-dashed lg:border-l lg:p-8">
 		<h3 class="text-3xl">Why it matters.</h3>
 		<p class="max-w-150">
-			Large tech corporations collect huge amounts of user information <span class="bg-accent"
-				>to piece together accurate profiles</span
-			>.
+			Large tech corporations collect huge amounts of user information <span class="bg-accent">
+				to piece together accurate profiles
+			</span>.
 		</p>
 		<p class="max-w-150">
-			As political landscapes shift, the question isn't just who can access this data today, <span class="bg-accent"
-				>but who might access it tomorrow</span
-			>.
+			As political landscapes shift, the question isn't just who can access this data today, <span class="bg-accent">
+				but who might access it tomorrow
+			</span>.
 		</p>
 	</div>
 </section>
@@ -378,9 +380,9 @@
 		{/each}
 	</div>
 	<div class="flex flex-col items-center justify-between gap-6">
-		<a class="scroll-mt-50 px-6 py-8 font-display text-7xl font-medium text-background uppercase" name="mission"
-			>The mission</a
-		>
+		<a class="scroll-mt-50 px-6 py-8 font-display text-7xl font-medium text-background uppercase" name="mission">
+			The mission
+		</a>
 		<div class="mx-6 border p-4 lg:w-3/5">
 			<p class="text-background">
 				Building home security cameras that are private out of the box and effortless to use. Based on secure and
@@ -431,13 +433,12 @@
 	<div class="min-w-1/2 space-y-4 p-6 max-xl:w-full max-xl:border-b max-xl:border-dashed lg:p-8 xl:border-l">
 		<h3 class="text-3xl">A secure architecture.</h3>
 		<p class="max-w-130">
-			All data is end-to-end encrypted with forward secrecy to ensure <span class="bg-accent"
-				>past messages stay secure even if keys are compromised</span
-			>.
+			All data is end-to-end encrypted with forward secrecy to ensure <span class="bg-accent">
+				past messages stay secure even if keys are compromised
+			</span>.
 		</p>
 		<p class="max-w-130">
-			Recordings are stored locally and streamed on-demand, making them accessible from anywhere in the world with
-			without cloud storage.
+			Recordings are stored locally and streamed on-demand, making them accessible without needing cloud storage.
 		</p>
 	</div>
 </section>
