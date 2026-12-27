@@ -45,7 +45,7 @@
 		? isPortrait.current
 			? 'fixed! top-1/2! left-1/2! z-100! h-[100svw]! w-[calc(100svh-var(--safe-area-top))]! -translate-x-1/2! -translate-y-1/2! rotate-90!'
 			: 'fixed! inset-0! z-100! h-full!'
-		: 'max-h-[45svh]'}"
+		: 'max-h-[45svh] lg:max-h-[35svh]'}"
 	onpointerup={(e) => {
 		if (e.pointerType !== "mouse") {
 			clearTimeout(controlsOverlayTimeout);
