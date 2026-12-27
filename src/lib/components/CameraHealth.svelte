@@ -77,156 +77,161 @@
 	});
 </script>
 
-<div class="space-y-6">
-	{#if updateStatus}
-		<div class="space-y-4 border p-4">
-			<Label class="text-base">Firmware</Label>
-			<div class="space-y-2 text-sm">
-				{#if updateStatus.currentVersion}
-					<div class="flex justify-between">
-						<span class="text-muted-foreground">Version</span>
-						<button ondblclick={() => updateStatus.currentVersion !== "dev" && (devDialogOpen = true)}>
-							{updateStatus.currentVersion}
-						</button>
-					</div>
-				{/if}
-				{#if updateStatus.status}
-					<div class="flex justify-between">
-						<span class="text-muted-foreground">Status</span>
-						<span>{updateStatus.status}</span>
-					</div>
-				{/if}
-				{#if updateStatus.currentSlot}
-					<div class="flex justify-between">
-						<span class="text-muted-foreground">Slot</span>
-						<span>{updateStatus.currentSlot}</span>
-					</div>
-				{/if}
+<div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+	<div class="space-y-6">
+		{#if updateStatus}
+			<div class="space-y-4 border p-4">
+				<Label class="text-base">Firmware</Label>
+				<div class="space-y-2 text-sm">
+					{#if updateStatus.currentVersion}
+						<div class="flex justify-between">
+							<span class="text-muted-foreground">Version</span>
+							<button ondblclick={() => updateStatus.currentVersion !== "dev" && (devDialogOpen = true)}>
+								{updateStatus.currentVersion}
+							</button>
+						</div>
+					{/if}
+					{#if updateStatus.status}
+						<div class="flex justify-between">
+							<span class="text-muted-foreground">Status</span>
+							<span>{updateStatus.status}</span>
+						</div>
+					{/if}
+					{#if updateStatus.currentSlot}
+						<div class="flex justify-between">
+							<span class="text-muted-foreground">Slot</span>
+							<span>{updateStatus.currentSlot}</span>
+						</div>
+					{/if}
+					{#if updateStatus.availableVersion}
+						<div class="flex justify-between">
+							<span class="text-muted-foreground">Available</span>
+							<span>{updateStatus.availableVersion}</span>
+						</div>
+					{/if}
+					{#if updateStatus.scheduledFor}
+						<div class="flex justify-between">
+							<span class="text-muted-foreground">Scheduled</span>
+							<span>
+								{new Date(updateStatus.scheduledFor).toLocaleString(undefined, {
+									dateStyle: "short",
+									timeStyle: "short"
+								})}
+							</span>
+						</div>
+					{/if}
+					<!-- Quick sanity check that the URL starts with https (not e.g. javascript:)-->
+					{#if updateStatus.availableVersion && updateStatus.releaseNotesUrl?.startsWith("https://")}
+						<div class="flex justify-between">
+							<span class="text-muted-foreground">What's new</span>
+							<a class="inline-flex items-center gap-1 underline" target="_blank" href={updateStatus.releaseNotesUrl}>
+								Release notes <RiExternalLinkLine class="size-4" />
+							</a>
+						</div>
+					{/if}
+					{#if updateStatus.error}
+						<div class="border p-4 text-center text-muted-foreground select-text">
+							Error: {updateStatus.error}
+						</div>
+					{/if}
+				</div>
 				{#if updateStatus.availableVersion}
-					<div class="flex justify-between">
-						<span class="text-muted-foreground">Available</span>
-						<span>{updateStatus.availableVersion}</span>
-					</div>
-				{/if}
-				{#if updateStatus.scheduledFor}
-					<div class="flex justify-between">
-						<span class="text-muted-foreground">Scheduled</span>
-						<span>
-							{new Date(updateStatus.scheduledFor).toLocaleString(undefined, {
-								dateStyle: "short",
-								timeStyle: "short"
-							})}
-						</span>
-					</div>
-				{/if}
-				<!-- Quick sanity check that the URL starts with https (not e.g. javascript:)-->
-				{#if updateStatus.availableVersion && updateStatus.releaseNotesUrl?.startsWith("https://")}
-					<div class="flex justify-between">
-						<span class="text-muted-foreground">What's new</span>
-						<a class="inline-flex items-center gap-1 underline" target="_blank" href={updateStatus.releaseNotesUrl}>
-							Release notes <RiExternalLinkLine class="size-4" />
-						</a>
-					</div>
-				{/if}
-				{#if updateStatus.error}
-					<div class="border p-4 text-center text-muted-foreground select-text">
-						Error: {updateStatus.error}
+					<div class="flex w-full items-center justify-end">
+						<Button
+							onclick={() => (updateDialogOpen = true)}
+							disabled={["downloading", "installing"].includes(updateStatus.status)}
+							variant="outline"
+						>
+							Install update
+							<RiDownload2Line class="size-4" />
+						</Button>
 					</div>
 				{/if}
 			</div>
-			{#if updateStatus.availableVersion}
-				<div class="flex w-full items-center justify-end">
-					<Button
-						onclick={() => (updateDialogOpen = true)}
-						disabled={["downloading", "installing"].includes(updateStatus.status)}
-						variant="outline"
-					>
-						Install update
-						<RiDownload2Line class="size-4" />
-					</Button>
-				</div>
-			{/if}
-		</div>
-	{:else if loading.is("updateStatus")}
-		<div class="h-55 animate-shimmer border"></div>
-	{:else}
-		<div class="border p-8 text-center text-sm text-muted-foreground">No update status available.</div>
-	{/if}
-
-	{#if health}
-		<div class="space-y-4 border p-4">
-			<Label class="text-base">Network</Label>
-			<div class="space-y-2 text-sm">
-				{#if health.wifi.connectedSSID}
-					<div class="flex justify-between">
-						<span class="text-muted-foreground">WiFi</span>
-						<span>{health.wifi.connectedSSID}</span>
-					</div>
-				{/if}
-				{#if health.relayDomain}
-					<div class="flex justify-between">
-						<span class="text-muted-foreground">Relay</span>
-						<span class="truncate">{health.relayDomain}</span>
-					</div>
-				{/if}
-				{#if health.uptimeSeconds !== undefined}
-					<div class="flex justify-between">
-						<span class="text-muted-foreground">Uptime</span>
-						<span>{formatUptime(health.uptimeSeconds)}</span>
-					</div>
-				{/if}
-			</div>
-		</div>
-
-		<div class="space-y-4 border p-4">
-			<Label class="text-base">Product</Label>
-			<div class="space-y-2 text-sm">
-				<div class="flex justify-between">
-					<span class="text-muted-foreground">Model</span>
-					<span>{model || "N/A"}</span>
-				</div>
-				<div class="flex justify-between gap-4">
-					<span class="text-muted-foreground">ID</span>
-					<span class="text-end text-xs leading-5 select-text">{productId || "N/A"}</span>
-				</div>
-			</div>
-		</div>
-
-		{#if health.logs && health.logs.length > 0}
-			<div class="space-y-4 border p-4">
-				<Label class="text-base">Logs</Label>
-				<div class="relative h-60 overflow-hidden border bg-muted text-xs">
-					<div
-						bind:this={logsContainer}
-						class="of-top of-bottom of-length-2 h-full w-full space-y-2 overflow-x-hidden overflow-y-auto p-4 wrap-break-word"
-					>
-						{#each health.logs as log, i}
-							<p class:bg-border={i === highlightedLogIndex} class="select-text">
-								<span class="text-muted-foreground select-text">{new Date(log.timestamp).toLocaleTimeString()}</span>
-								{log.msg}
-							</p>
-						{/each}
-					</div>
-				</div>
-			</div>
+		{:else if loading.is("updateStatus")}
+			<div class="h-55 animate-shimmer border"></div>
+		{:else}
+			<div class="border p-8 text-center text-sm text-muted-foreground">No update status available.</div>
 		{/if}
 
-		{#if health.metrics?.length > 0}
+		{#if health}
 			<div class="space-y-4 border p-4">
-				<Label class="text-base">Performance</Label>
-				<MetricsChart metrics={health.metrics} bind:hoveredTimestamp />
+				<Label class="text-base">Network</Label>
+				<div class="space-y-2 text-sm">
+					{#if health.wifi.connectedSSID}
+						<div class="flex justify-between">
+							<span class="text-muted-foreground">WiFi</span>
+							<span>{health.wifi.connectedSSID}</span>
+						</div>
+					{/if}
+					{#if health.relayDomain}
+						<div class="flex justify-between">
+							<span class="text-muted-foreground">Relay</span>
+							<span class="truncate">{health.relayDomain}</span>
+						</div>
+					{/if}
+					{#if health.uptimeSeconds !== undefined}
+						<div class="flex justify-between">
+							<span class="text-muted-foreground">Uptime</span>
+							<span>{formatUptime(health.uptimeSeconds)}</span>
+						</div>
+					{/if}
+				</div>
 			</div>
-		{/if}
-	{:else if loading.is("health")}
-		<div class="space-y-6">
+
+			<div class="space-y-4 border p-4">
+				<Label class="text-base">Product</Label>
+				<div class="space-y-2 text-sm">
+					<div class="flex justify-between">
+						<span class="text-muted-foreground">Model</span>
+						<span>{model || "N/A"}</span>
+					</div>
+					<div class="flex justify-between gap-4">
+						<span class="text-muted-foreground">ID</span>
+						<span class="text-end text-xs leading-5 select-text">{productId || "N/A"}</span>
+					</div>
+				</div>
+			</div>
+		{:else if loading.is("health")}
 			<div class="h-40 animate-shimmer border"></div>
 			<div class="h-25 animate-shimmer border"></div>
+		{/if}
+	</div>
+
+	<div class="space-y-6">
+		{#if health}
+			{#if health.logs && health.logs.length > 0}
+				<div class="space-y-4 border p-4">
+					<Label class="text-base">Logs</Label>
+					<div class="relative h-60 overflow-hidden border bg-muted text-xs">
+						<div
+							bind:this={logsContainer}
+							class="of-top of-bottom of-length-2 h-full w-full space-y-2 overflow-x-hidden overflow-y-auto p-4 wrap-break-word"
+						>
+							{#each health.logs as log, i}
+								<p class:bg-border={i === highlightedLogIndex} class="select-text">
+									<span class="text-muted-foreground select-text">{new Date(log.timestamp).toLocaleTimeString()}</span>
+									{log.msg}
+								</p>
+							{/each}
+						</div>
+					</div>
+				</div>
+			{/if}
+
+			{#if health.metrics?.length > 0}
+				<div class="space-y-4 border p-4">
+					<Label class="text-base">Performance</Label>
+					<MetricsChart metrics={health.metrics} bind:hoveredTimestamp />
+				</div>
+			{/if}
+		{:else if loading.is("health")}
 			<div class="h-75 animate-shimmer border"></div>
 			<div class="h-60 animate-shimmer border"></div>
-		</div>
-	{:else}
-		<div class="border p-8 text-center text-sm text-muted-foreground">No health data available.</div>
-	{/if}
+		{:else}
+			<div class="border p-8 text-center text-sm text-muted-foreground">No health data available.</div>
+		{/if}
+	</div>
 </div>
 
 <AlertDialog.Root bind:open={devDialogOpen}>

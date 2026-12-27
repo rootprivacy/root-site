@@ -335,9 +335,9 @@
 
 {#if events.length === 0}
 	{#if loading.is("events")}
-		<div class="mt-6 divide-y border">
-			{#each { length: 5 } as _}
-				<div class="h-28 animate-shimmer"></div>
+		<div class="mt-6 max-lg:divide-y max-lg:border lg:grid lg:grid-cols-2 lg:gap-6">
+			{#each { length: 6 } as _}
+				<div class="h-28 animate-shimmer lg:border"></div>
 			{/each}
 		</div>
 	{:else}
@@ -345,10 +345,14 @@
 	{/if}
 {:else}
 	{#snippet eventItem(event, cluster = null)}
+		{const expanded = $derived(expandedStacks.has(cluster?.id))}
 		<div>
 			{#if event.deletionAt}
 				<div transition:slide={{ duration: 250 }}>
-					<div transition:fade={{ duration: 150 }} class="flex items-center justify-between gap-4 p-3 pl-4">
+					<div
+						transition:fade={{ duration: 150 }}
+						class="flex items-center justify-between gap-4 p-3 pl-4 lg:h-28 lg:justify-center"
+					>
 						<p class="min-w-0 truncate text-sm text-muted-foreground">
 							Deleting {formatDeletionCountdown(event.deletionAt)}.
 						</p>
@@ -414,7 +418,10 @@
 									</div>
 								</div>
 								<div
-									class="aspect-video h-20 shrink-0 overflow-hidden border bg-muted"
+									class="aspect-video h-20 shrink-0 overflow-hidden border bg-muted transition-[height] duration-150 {cluster &&
+									!expanded
+										? 'lg:h-18.5'
+										: ''}"
 									{@attach observeThumbnail(event.id)}
 								>
 									{#if eventThumbnails[event.id] && eventThumbnails[event.id] !== "error"}
@@ -439,7 +446,6 @@
 								{/if}
 							</div>
 							{#if cluster}
-								{const expanded = $derived(expandedStacks.has(cluster.id))}
 								<Button
 									variant="outline"
 									class="absolute top-3 right-3 text-sm"
@@ -462,13 +468,13 @@
 			<Separator class="flex-1" />
 		</div>
 		<!-- Scrollable event list -->
-		<div class="divide-y overflow-y-auto border">
+		<div class="max-lg:divide-y max-lg:border lg:mb-6 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
 			{#each clusters as cluster (cluster.id)}
 				{#each cluster.deleted as event (event.id)}
-					<div transition:slide={{ duration: 250 }}>{@render eventItem(event)}</div>
+					<div class="lg:border" transition:slide={{ duration: 250 }}>{@render eventItem(event)}</div>
 				{/each}
 				{#if cluster.events.length === 1}
-					<div transition:slide={{ duration: 250 }}>{@render eventItem(cluster.events[0])}</div>
+					<div class="lg:border" transition:slide={{ duration: 250 }}>{@render eventItem(cluster.events[0])}</div>
 				{:else if cluster.events.length > 1}
 					{const expanded = $derived(expandedStacks.has(cluster.id))}
 					<div class="relative" transition:slide={{ duration: 250 }}>
@@ -478,9 +484,9 @@
 								transition:slide={{ duration: 150, axis: "x" }}
 							></div>
 						{/if}
-						<div class="border-b">{@render eventItem(cluster.events[0], cluster)}</div>
+						<div class="border-b lg:border">{@render eventItem(cluster.events[0], cluster)}</div>
 						{#if !expanded}
-							<div class="pb-2" in:slide={{ duration: 150 }}>
+							<div class="pb-2 lg:h-1.5 lg:pb-0" in:slide={{ duration: 150 }}>
 								{#each { length: Math.min(cluster.events.length - 1, 3) } as _, i}
 									<div
 										class="h-1.5 border-x border-b bg-muted/50"
@@ -491,7 +497,7 @@
 								{/each}
 							</div>
 						{:else}
-							<div class="divide-y" transition:slide={{ duration: 150 }}>
+							<div class="divide-y lg:border-x lg:border-b" transition:slide={{ duration: 150 }}>
 								{#each cluster.events.slice(1) as event}
 									{@render eventItem(event)}
 								{/each}
