@@ -237,9 +237,9 @@
 			{#if step == 1}
 				<p class="max-w-3xl">Connect your ROOT product to power and wait until a startup sound plays.</p>
 				<p class="text-muted-foreground">
-					By continuing setup, you agree to our <IframeDialog src="/terms" variant={null}
-						><span class="underline">Terms of Use</span>.</IframeDialog
-					>
+					By continuing setup, you agree to our <IframeDialog src="/terms" variant={null}>
+						<span class="underline">Terms of Use</span>.
+					</IframeDialog>
 				</p>
 			{/if}
 
@@ -284,9 +284,21 @@
 								const productIdResult = await bluetoothInstance.read("productId");
 								currentProductId = productIdResult.productId;
 
-								// Check if this product is already paired
-								const existingProduct = getProduct(currentProductId);
-								if (existingProduct) alreadyPairedDialogOpen = true;
+								// Check if this product is already paired both locally as well as on the product
+								if (getProduct(currentProductId)) {
+									let paired;
+									try {
+										const result = await bluetoothInstance.writeAndRead("pairStatus", {
+											deviceId: localStorage.getItem("deviceId")
+										});
+										paired = result.paired;
+									} catch (error) {
+										// Don't throw if the check fails, but assume not paired
+										paired = false;
+										console.warn("Pair status unavailable:", error);
+									}
+									if (paired) alreadyPairedDialogOpen = true;
+								}
 							} catch (error) {
 								throw new Error("Error getting product ID: " + error.message, { cause: error });
 							}
@@ -612,8 +624,8 @@
 				<RiArrowRightLine class="h-4! w-4!" />
 			{:else}
 				Done
-			{/if}</Button
-		>
+			{/if}
+		</Button>
 	</div>
 </div>
 
@@ -697,8 +709,8 @@
 				{#if currentlyConnectingWifi}
 					<Spinner />
 				{/if}
-				Connect</AlertDialog.Action
-			>
+				Connect
+			</AlertDialog.Action>
 		</AlertDialog.Footer>
 	</AlertDialog.Content>
 </AlertDialog.Root>

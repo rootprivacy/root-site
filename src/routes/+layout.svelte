@@ -63,7 +63,7 @@
 
 	onMount(() => {
 		removeNotificationTapListener = onNotificationTap((data) => {
-			if (data.productId) {
+			if (data.openProduct === "true" && data.productId) {
 				const params = `product-id=${data.productId}${data.eventId ? `&event-id=${data.eventId}` : ""}`;
 				const target = `/connect?${params}`;
 				goto(target, { replaceState: page.url.pathname === "/connect" });

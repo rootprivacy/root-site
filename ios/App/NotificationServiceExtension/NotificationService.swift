@@ -25,7 +25,8 @@ class NotificationService: UNNotificationServiceExtension {
         }
 
         // Silenced by at-home detection
-        if let productId = request.content.userInfo["productId"] as? String, isAtHome(productId: productId) {
+        if request.content.userInfo["atHomeDetection"] as? String == "true",
+           let productId = request.content.userInfo["productId"] as? String, isAtHome(productId: productId) {
             content.interruptionLevel = .passive
         }
 

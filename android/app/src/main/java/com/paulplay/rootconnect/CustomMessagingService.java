@@ -42,7 +42,8 @@ public class CustomMessagingService extends FirebaseMessagingService {
     public void onMessageReceived(RemoteMessage msg) {
         Map<String, String> data = msg.getData();
 
-        if (AtHomeDetectionPlugin.isAtHome(this, data.get("productId"))) return; // Paused by at-home detection
+        // Paused by at-home detection
+        if ("true".equals(data.get("atHomeDetection")) && AtHomeDetectionPlugin.isAtHome(this, data.get("productId"))) return;
 
         String title = data.getOrDefault("title", "Default");
         String body = data.getOrDefault("body", "");
@@ -164,6 +165,7 @@ public class CustomMessagingService extends FirebaseMessagingService {
             mgr.createNotificationChannel(new NotificationChannel(CHANNEL_ID, "Events", NotificationManager.IMPORTANCE_HIGH));
         }
 
+        int id = (int) System.currentTimeMillis(); // Also the request code, so every notification keeps its own tap data
         Intent intent = getPackageManager().getLaunchIntentForPackage(getPackageName());
         if (intent != null) {
             intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
@@ -178,7 +180,7 @@ public class CustomMessagingService extends FirebaseMessagingService {
             .setContentText(body)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
-            .setContentIntent(PendingIntent.getActivity(this, 0, intent,
+            .setContentIntent(PendingIntent.getActivity(this, id, intent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
 
         if (image != null) {
@@ -186,6 +188,6 @@ public class CustomMessagingService extends FirebaseMessagingService {
                 .bigPicture(image).bigLargeIcon((Bitmap) null));
         }
 
-        mgr.notify((int) System.currentTimeMillis(), b.build());
+        mgr.notify(id, b.build());
     }
 }

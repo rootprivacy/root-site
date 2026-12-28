@@ -18,6 +18,7 @@ const CHAR_UUIDS = {
 	scanQR: "2c8b0a8e-5f3d-4a9b-8e7c-1d4f6a8b9c2e",
 	viewfinder: "3d9e1f7a-4b6c-5e8d-9f0a-1b2c3d4e5f6a",
 	pair: "4fafc201-1fb5-459e-8fcc-c5c9c331914b",
+	pairStatus: "8967acf4-485e-434c-a0fb-ae25ef25e638",
 	productPublicKey: "2d7c0e8f-5a3b-4c1d-8e6a-0f4b9d2c7e1a",
 	wifiNetworks: "c2be2bc9-cee3-40ae-af50-f9959f25ee5b",
 	wifiStatus: "d96453d5-1f49-47d6-8cbd-ac5547fc51a9",
